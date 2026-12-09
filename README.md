@@ -126,6 +126,7 @@ SHAP и Deep SHAP показано на готовом коде. Семинар 
 | Проверочная 1 | лекции 1–4 | [Открыть форму](https://docs.google.com/forms/d/e/1FAIpQLSepuEWMnsw20fvCj9svcBzmdN6MT-xnnZLjhplrWKx1KYzBhA/viewform) |
 | Проверочная 2 | лекции 5–6 | [Открыть форму](https://docs.google.com/forms/d/e/1FAIpQLScOj74iatOyIcikavmgw5Fs6juU3nMEOwKDyn9Wg3P5JXLNnQ/viewform) |
 | Проверочная 3 | лекции 7–8 | [Открыть форму](https://docs.google.com/forms/d/e/1FAIpQLSeoKMNd8d1LvpiL1qfwnr2rywjqysugZwXLpk8-dJ07it07jw/viewform) |
+| Проверочная 4 | лекции 9-10 | [Открыть форму](https://docs.google.com/forms/d/e/1FAIpQLSdpUdeuFM_0WbQGbmRgdiR_d8Gj5_FwIjSD862zj4osJwECJw/viewform) |
 
 Форма принимает ответы только во время работы: до и после она закрыта.
 Вход по Google-аккаунту не нужен — напишите имя, фамилию и учебную группу
