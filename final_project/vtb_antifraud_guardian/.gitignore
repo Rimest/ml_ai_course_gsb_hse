@@ -1,0 +1,6 @@
+data_raw/
+data_sample/*
+!data_sample/customer_ids.csv
+__pycache__/
+.ipynb_checkpoints/
+.venv/
