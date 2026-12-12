@@ -4,3 +4,5 @@ data_sample/*
 __pycache__/
 .ipynb_checkpoints/
 .venv/
+.venv-guardian/
+guardian_env/
