@@ -6,3 +6,4 @@ __pycache__/
 .venv/
 .venv-guardian/
 guardian_env/
+.DS_Store
