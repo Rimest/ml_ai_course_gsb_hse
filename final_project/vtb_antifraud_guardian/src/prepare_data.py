@@ -1,10 +1,19 @@
-"""Часть 1: выборка клиентов, train-период с метками, агрегаты pre-train."""
+"""Часть 1: выборка клиентов, train-период с метками, агрегаты pre-train.
+Запуск из папки проекта:  python src/prepare_data.py
+Читает data_raw/*.parquet, пишет в data_sample/."""
+
 import glob
+from pathlib import Path
+
 import numpy as np
 import polars as pl
 
 SEED = 42
-RAW, OUT = "data_raw", "data_sample"
+FRAC = 0.3
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "data_raw"
+OUT = ROOT / "data_sample"
 
 COLS = [
     "customer_id", "event_id", "event_dttm", "event_type_nm", "event_desc",
@@ -14,6 +23,24 @@ COLS = [
     "device_system_version", "screen_size", "developer_tools",
     "phone_voip_call_state", "web_rdp_connection", "compromised",
 ]
+
+
+def build_customer_ids(force=False):
+    """Случайные FRAC клиентов (seed=SEED). Если файл уже есть, читаем его."""
+    path = OUT / "customer_ids.csv"
+    if path.exists() and not force:
+        return pl.read_csv(path)["customer_id"].to_list()
+    ids = set()
+    for f in sorted(glob.glob(str(RAW / "train_part_*.parquet"))):
+        part = pl.scan_parquet(f).select("customer_id").unique().collect()["customer_id"]
+        ids.update(part.to_list())
+    ids = np.array(sorted(ids))
+    rng = np.random.default_rng(SEED)
+    sample = np.sort(rng.choice(ids, size=int(FRAC * len(ids)), replace=False))
+    OUT.mkdir(exist_ok=True)
+    pl.DataFrame({"customer_id": sample}).write_csv(path)
+    print(f"клиентов всего: {len(ids)}, в выборке: {len(sample)}")
+    return sample.tolist()
 
 
 def load_part(path, sample_ids):
@@ -26,12 +53,12 @@ def load_part(path, sample_ids):
     return lf.collect()
 
 
-def main():
-    sample_ids = pl.read_csv(f"{OUT}/customer_ids.csv")["customer_id"].to_list()
-    labels = pl.read_parquet(f"{RAW}/train_labels.parquet").select("event_id", "target")
-
-    # train: фильтр по клиентам + метки
-    parts = [load_part(f, sample_ids) for f in sorted(glob.glob(f"{RAW}/train_part_*.parquet"))]
+def build_train(sample_ids):
+    """Операции размеченного периода по клиентам выборки + метки.
+    label_kind: red (не подтверждена), yellow (подтверждена), green (без обратной связи)."""
+    labels = pl.read_parquet(RAW / "train_labels.parquet").select("event_id", "target")
+    parts = [load_part(f, sample_ids)
+             for f in sorted(glob.glob(str(RAW / "train_part_*.parquet")))]
     train = (pl.concat(parts).join(labels, on="event_id", how="left")
              .with_columns(
                  is_red=(pl.col("target") == 1).fill_null(False).cast(pl.Int8),
@@ -40,19 +67,17 @@ def main():
                               .otherwise(pl.lit("green")))
              .drop("target")
              .sort("customer_id", "event_dttm"))
-    train.write_parquet(f"{OUT}/train_sample.parquet")
-
+    train.write_parquet(OUT / "train_sample.parquet")
     print("train строк:", train.height, "| клиентов:", train["customer_id"].n_unique())
     print("дубли event_id:", train.height - train["event_id"].n_unique())
     print(train["label_kind"].value_counts().sort("label_kind"))
-    print("доля красных:", train["is_red"].mean())
-    print("период:", train["event_dttm"].min(), "-", train["event_dttm"].max())
-    print("пропуски по колонкам:\n", train.null_count())
-    print(train["operaton_amt"].describe())
+    return train
 
-    # pre-train: агрегаты на клиента
+
+def build_pretrain_agg(sample_ids):
+    """Агрегаты истории клиента за pre-train (одна строка на клиента)."""
     pre = []
-    for f in sorted(glob.glob(f"{RAW}/pretrain_part_*.parquet")):
+    for f in sorted(glob.glob(str(RAW / "pretrain_part_*.parquet"))):
         pre.append(load_part(f, sample_ids).group_by("customer_id").agg(
             pl.len().alias("n"),
             pl.col("operaton_amt").sum().alias("amt_sum"),
@@ -71,8 +96,16 @@ def main():
                pl.col("pre_last_dt").max())
            .with_columns((pl.col("amt_sum") / pl.col("pre_n_ops")).alias("pre_amt_mean"))
            .drop("amt_sum"))
-    pre.write_parquet(f"{OUT}/pretrain_agg.parquet")
+    pre.write_parquet(OUT / "pretrain_agg.parquet")
     print("pretrain: клиентов с историей:", pre.height)
+    return pre
+
+
+def main(force_ids=False):
+    OUT.mkdir(exist_ok=True)
+    sample_ids = build_customer_ids(force=force_ids)
+    build_train(sample_ids)
+    build_pretrain_agg(sample_ids)
 
 
 if __name__ == "__main__":
