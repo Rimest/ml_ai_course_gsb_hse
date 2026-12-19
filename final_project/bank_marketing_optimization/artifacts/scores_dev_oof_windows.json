@@ -1,0 +1,32 @@
+[
+  {
+    "window": 1,
+    "fit_row_ids": [
+      0,
+      24063
+    ],
+    "score_row_ids": [
+      24064,
+      27679
+    ],
+    "score_months": [
+      "nov"
+    ]
+  },
+  {
+    "window": 2,
+    "fit_row_ids": [
+      0,
+      27679
+    ],
+    "score_row_ids": [
+      27680,
+      30429
+    ],
+    "score_months": [
+      "dec",
+      "mar",
+      "apr"
+    ]
+  }
+]
