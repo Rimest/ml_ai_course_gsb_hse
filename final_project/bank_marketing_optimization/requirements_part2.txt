@@ -1,0 +1,9 @@
+# Часть 2 (признаки и модели). Часть 1 использует только стандартную библиотеку.
+# Нужен Python 3.10 или новее.
+# Проверено на Python 3.13: pandas 3.0.5, numpy 2.5.3, scikit-learn 1.9.1, catboost 1.2.10
+# и на pandas 2.2.3, numpy 2.1.3, scikit-learn 1.6.1, catboost 1.2.10.
+pandas
+numpy
+scikit-learn
+catboost
+jupyter
