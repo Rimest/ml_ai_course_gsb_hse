@@ -1,0 +1,10 @@
+# Python 3.12
+pandas==2.2.3
+numpy==2.3.5
+scikit-learn==1.8.0
+scipy==1.18.1
+joblib==1.6.0
+threadpoolctl==3.8.0
+matplotlib==3.10.8
+ipython==9.19.1
+ipykernel==7.4.0
