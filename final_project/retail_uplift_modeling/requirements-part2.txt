@@ -1,0 +1,5 @@
+-r requirements.txt
+catboost==1.2.10
+xgboost==3.4.1
+Jinja2==3.1.6
+shap==0.54.1
