@@ -7,3 +7,4 @@ scikit-learn==1.10.0
 
 lightgbm==4.7.0
 torch==2.16.0
+shap==0.54.1
