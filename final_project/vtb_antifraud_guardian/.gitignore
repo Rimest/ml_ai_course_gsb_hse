@@ -7,3 +7,7 @@ __pycache__/
 .venv-guardian/
 guardian_env/
 .DS_Store
+
+data_features/*
+!data_features/cat_maps.json
+models/*.parquet
