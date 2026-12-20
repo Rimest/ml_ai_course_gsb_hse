@@ -1,0 +1,7 @@
+# версии, на которых получены все числа в DATA_REPORT.md (Python 3.13)
+pandas==3.0.5
+numpy==2.5.3
+pyarrow==26.0.1
+scikit-learn==1.10.0
+lightgbm==4.7.0
+matplotlib==3.11.2

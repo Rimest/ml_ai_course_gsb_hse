@@ -1,0 +1,31 @@
+{
+ "receipt_key": [
+  "client_id",
+  "transaction_id"
+ ],
+ "rows": 45786568,
+ "transactions": 8045229,
+ "transaction_ids": 8045201,
+ "lines_per_transaction": 5.691145398098675,
+ "naive_over_true_sum": 10.335647583007812,
+ "zero_quantity_lines": 2707278,
+ "negative_quantity_lines": 0,
+ "trn_sum_from_red_missing_share": 0.9335316855371208,
+ "check_median": 282.0,
+ "check_mean": 428.12872314453125,
+ "check_q999": 4471.947564453098,
+ "check_max": 35149.0390625,
+ "zero_checks": 567,
+ "transactions_with_inconsistent_header": 0,
+ "shared_transaction_ids": 28,
+ "different_headers": 28,
+ "clients": 400162,
+ "stores": 13882,
+ "date_min": "2018-11-21 21:02:33",
+ "date_max": "2019-03-18 23:40:03",
+ "trn_per_client_median": 15.0,
+ "trn_per_client_min": 1,
+ "trn_per_client_max": 320,
+ "products": 42530,
+ "exact_duplicate_lines": 0
+}
