@@ -35,7 +35,20 @@
 
 ## Как запустить
 
-<Заполняется к 20 декабря: где взять данные, нужно ли принять правила соревнования, какие библиотеки нужны, что делает переключатель RETRAIN.>
+Последний полный прогон выполнен на Python 3.9.13. Версии библиотек указаны в `requirements.txt`.
+
+1. Откройте терминал в корне репозитория и выполните:
+
+   ```bash
+   cd final_project/auto_auction_risk
+   python -m pip install -r requirements.txt
+   python -m notebook
+   ```
+   
+2. Откройте `solution.ipynb` в Jupyter и выберите **Restart Kernel and Run All Cells**.
+3. Дождитесь последней ячейки с версиями библиотек. При полном запуске ноутбук обучает модели и рассчитывает метрики, результаты бутстрэпа и SHAP.
+
+Ноутбук читает данные из `DontGetKicked/training.csv`. CSV уже включён в папку проекта. Источник данных — [соревнование Don’t Get Kicked! на Kaggle](https://www.kaggle.com/competitions/DontGetKicked/data).
 
 ## Использование ИИ
 
