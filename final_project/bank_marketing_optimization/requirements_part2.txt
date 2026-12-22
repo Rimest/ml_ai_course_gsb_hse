@@ -1,9 +1,13 @@
-# Часть 2 (признаки и модели). Часть 1 использует только стандартную библиотеку.
-# Нужен Python 3.10 или новее.
-# Проверено на Python 3.13: pandas 3.0.5, numpy 2.5.3, scikit-learn 1.9.1, catboost 1.2.10
-# и на pandas 2.2.3, numpy 2.1.3, scikit-learn 1.6.1, catboost 1.2.10.
-pandas
-numpy
-scikit-learn
-catboost
-jupyter
+# Части 1-2 и общий ноутбук solution.ipynb. Часть 1 использует только стандартную библиотеку.
+# Версии закреплены по окружению финального прогона и проверки: Linux x86_64, Python 3.12.3.
+# Установка: pip install -r requirements_part2.txt (для части 3 дополнительно requirements_part3.txt).
+# На других версиях и платформах метрики могут отличаться в последних знаках.
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.13.1
+scikit-learn==1.9.1
+joblib==1.6.0
+catboost==1.2.10
+jupyter==1.1.1
+nbconvert==7.18.0
+ipykernel==7.4.0

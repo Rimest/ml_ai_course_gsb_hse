@@ -258,3 +258,87 @@ def plot_explanations(contributions):
         ax.axvline(0, color="grey", linewidth=.7)
         ax.set(title=f"Пример · {name} скор", xlabel="Вклад в скор, п. п.")
     return fig
+
+
+PERMUTATION_REPEATS = 20
+
+
+def forest_diagnostics(dev, bounds):
+    """Compare in-sample and future performance using one frozen forest per window."""
+    from sklearn.inspection import permutation_importance
+    from sklearn.metrics import average_precision_score, roc_auc_score
+
+    if len(dev) != protocol.VALIDATION_END or list(bounds) != [
+        (protocol.TRAIN_END, 27_680), (27_680, protocol.VALIDATION_END)
+    ]:
+        raise ValueError("Expected the two agreed development windows only")
+    quality, importance = [], []
+    for window, (lo, hi) in enumerate(bounds, start=1):
+        model, train = fit_forest(dev, lo)
+        valid = pd.DataFrame(protocol.make_features(dev[lo:hi]))
+        y_train = np.array([r["y"] for r in dev[:lo]])
+        y_valid = np.array([r["y"] for r in dev[lo:hi]])
+        train_score = model.predict_proba(train)[:, 1]
+        valid_score = model.predict_proba(valid)[:, 1]
+        quality.append(dict(
+            window=window, train_n=lo, valid_n=hi-lo,
+            train_rate=y_train.mean(), valid_rate=y_valid.mean(),
+            train_ap=average_precision_score(y_train, train_score),
+            valid_ap=average_precision_score(y_valid, valid_score),
+            train_auc=roc_auc_score(y_train, train_score),
+            valid_auc=roc_auc_score(y_valid, valid_score),
+        ))
+        # Permute original columns, before one-hot encoding.
+        result = permutation_importance(
+            model, valid, y_valid, scoring="average_precision",
+            n_repeats=PERMUTATION_REPEATS, random_state=protocol.SEED + window, n_jobs=1,
+        )
+        for field, avg, sd in zip(valid.columns, result.importances_mean,
+                                  result.importances_std, strict=True):
+            importance.append(dict(window=window, feature=field, drop=avg, sd=sd))
+    return dict(quality=quality, importance=importance, repeats=PERMUTATION_REPEATS,
+                seed=protocol.SEED, params=FOREST_PARAMS)
+
+
+def diagnostic_tables(report):
+    """Report differences in AP and ROC-AUC in the original metric units."""
+    if (report["params"] != FOREST_PARAMS or report["seed"] != protocol.SEED
+            or report["repeats"] != PERMUTATION_REPEATS):
+        raise ValueError("Saved diagnostics differ from the forest configuration")
+    quality = pd.DataFrame(report["quality"]).set_index("window")
+    quality.insert(6, "gap_ap", quality.train_ap - quality.valid_ap)
+    quality["gap_auc"] = quality.train_auc - quality.valid_auc
+    imp = pd.DataFrame(report["importance"])
+    drops = imp.pivot(index="feature", columns="window", values="drop")
+    std = imp.pivot(index="feature", columns="window", values="sd")
+    if set(drops.index) != set(protocol.MODEL_FIELDS) or drops.isna().any().any():
+        raise ValueError("Incomplete feature importance")
+    table = pd.DataFrame({"drop_1": drops[1], "sd_1": std[1],
+                          "drop_2": drops[2], "sd_2": std[2]})
+    table["mean_drop"] = drops.mean(axis=1)
+    return quality, table.sort_values("mean_drop", ascending=False)
+
+
+def plot_importance(table):
+    """Show mean AP decrease for each window in percentage points."""
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import FuncFormatter
+
+    fig, ax = plt.subplots(figsize=(10.2, 5.3), layout="constrained")
+    y = np.arange(len(table))
+    for window, offset, color in [(1, -.18, "#c26a35"), (2, .18, "#147773")]:
+        ax.barh(y + offset, 100 * table[f"drop_{window}"], height=.33,
+                color=color, label=f"Окно {window}")
+    ax.set_yticks(y, table.index)
+    ax.invert_yaxis()
+    ax.set_axisbelow(True)
+    ax.grid(axis="x", color="#e2e8ef")
+    ax.axvline(0, color="#627388", lw=1)
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0, pad=7)
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:g}".replace(".", ",")))
+    ax.set_xlabel("Снижение AP после перемешивания, п. п.", labelpad=10)
+    ax.set_title("Какие признаки помогают лесу ранжировать клиентов",
+                 loc="left", fontsize=14, fontweight="bold", pad=15)
+    ax.legend(loc="lower right", frameon=False)
+    return fig
