@@ -1,0 +1,11 @@
+{
+  "run": "2026-12-14",
+  "training_rows": 30430,
+  "environment": "Linux x86_64, Python 3.12.3, scikit-learn 1.9.1, catboost 1.2.10, pandas 2.2.3, numpy 1.26.4",
+  "note": "Время обучения трёх зафиксированных моделей на всех строках dev в финальном прогоне, округлено до 0,1 с. При RETRAIN = True ноутбук измеряет его заново.",
+  "seconds": {
+    "logreg": 0.1,
+    "forest": 4.3,
+    "catboost": 4.5
+  }
+}
