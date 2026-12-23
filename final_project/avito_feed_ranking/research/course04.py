@@ -24,6 +24,21 @@ def diagnostics(app):
         rows.append([mode,len(n),len(y),y.mean(),nd.mean(),h.mean()*1000,h.sum()/p.sum(),np.mean(h/p),np.mean(h/np.minimum(12,n)),roc_auc_score(y,s),average_precision_score(y,s)])
     pd.DataFrame(rows,columns=['split','feeds','pairs','positive_rate','ndcg','hits12','micro_recall','macro_recall','macro_precision','roc_auc','average_precision']).to_csv('diagnostics04.csv',index=False)
     return d
+def coalition_values(model,feed,focal,columns):
+    """Replace only the focal candidate. Attention must see the original competitors."""
+    size,width=feed.shape
+    count=1<<len(columns)
+    batches=np.broadcast_to(feed,(count,size,size,width)).copy()
+    # Each reference supplies the missing groups for one copy of the feed.
+    for mask,batch in enumerate(batches):
+        hybrid=feed.copy()
+        for bit,c in enumerate(columns):
+            if mask>>bit&1:
+                hybrid[:,c]=feed[focal,c]
+        batch[:,focal,:]=hybrid
+    scores=model.score(batches.reshape(-1,width),np.full(count*size,size,dtype='i'))[0]
+    return scores.reshape(count,size,size)[:,:,focal].mean(axis=1)
+
 def explain(app,d):
     x,y,n=d[:3]
     count=600
@@ -50,16 +65,9 @@ def explain(app,d):
     for target in [1,0]:
         j=next(j for j in range(len(n)) if 20<=n[j]<=100 and k[j]>0 and y[a[j]+ix[j][0]]==target)
         feed=x[a[j]:a[j]+n[j]]
-        best=feed[ix[j][0]]
         # Interventional group Shapley values. All candidates of this feed are references.
         L=len(cols)
-        coal=[]
-        for mask in range(1<<L):
-            aug=feed.copy()
-            for b,c in enumerate(cols):
-                if mask>>b&1:aug[:,c]=best[c]
-            coal.append(aug)
-        z=app.base.score(np.vstack(coal),np.full(1<<L,n[j],dtype='i'))[0].reshape(1<<L,-1).mean(1)
+        z=coalition_values(app.base,feed,ix[j][0],cols)
         shap=[]
         for b in range(L):
             shap.append(sum((z[mask|1<<b]-z[mask])/(L*comb(L-1,mask.bit_count())) for mask in range(1<<L) if not mask>>b&1))

@@ -285,5 +285,29 @@ class Packaging(unittest.TestCase):
             self.assertTrue(ignored('private_work/windows/prefix03.cbm'))
 
 
+class TestLocalExplanation(unittest.TestCase):
+    def test_focal_candidate_keeps_competitors(self):
+        from course04 import coalition_values
+
+        class ContextRanker:
+            def score(self, x, n):
+                feeds = x.reshape(len(n), 3, 2)
+                raw = feeds[:, :, 0] + feeds[:, :, 1]
+                if self.context:
+                    raw = raw - feeds[:, :, 0].mean(axis=1, keepdims=True)
+                return raw.ravel(), None
+
+        model = ContextRanker()
+        feed = np.array([[1., 2.], [7., 10.], [4., 6.]])
+        original = feed.copy()
+        # The other two candidates always contribute 1 + 4 to the first column.
+        for model.context, expected in [(True, [7., 9., 11., 13.]),
+                                        (False, [10., 13., 14., 17.])]:
+            values = coalition_values(model, feed, 1, [[0], [1]])
+            np.testing.assert_allclose(values, expected)
+            self.assertAlmostEqual(values[-1], model.score(feed, [3])[0][1])
+            np.testing.assert_array_equal(feed, original)
+
+
 if __name__ == '__main__':
     unittest.main()
