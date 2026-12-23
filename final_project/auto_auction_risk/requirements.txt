@@ -1,0 +1,17 @@
+# Python 3.9.13 (saved full notebook run)
+numpy==1.23.5
+pandas==1.4.4
+scikit-learn==1.6.1
+matplotlib==3.5.2
+seaborn==0.11.2
+shap==0.49.1
+scipy==1.9.1
+joblib==1.4.2
+
+# Jupyter environment (not versioned in the notebook)
+ipython>=8,<9
+ipykernel>=6,<7
+notebook>=7,<8
+
+# Optional pandas accelerator; avoid the warning from version 1.3.5
+Bottleneck>=1.3.6,<1.5
